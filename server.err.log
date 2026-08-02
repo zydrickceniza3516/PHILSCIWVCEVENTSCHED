@@ -1,0 +1,5 @@
+Unhandled error: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+Login error: Could not find the table 'public.users' in the schema cache
+Unhandled error: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+Login error: permission denied for table users
+GET /api/events error: permission denied for table events

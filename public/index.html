@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login EventSchedules</title>
+    <link rel="stylesheet" href="/css/index.css">
+</head>
+<body>
+    <div class="waves-container">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+
+    <div class="login-container">
+        <h1>Event Schedule</h1>
+
+        <form id="loginForm">
+            <label for="username">Username</label>
+            <input type="text" name="username" id="username" placeholder="Enter your username" required>
+
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" placeholder="Enter your password" required>
+
+            <button type="submit">Login</button>
+
+            <div class="links">
+                <a href="#" id="forgotPasswordLink">Forgot password?</a>
+            </div>
+        </form>
+
+        <div id="error" class="error" style="display:none;"></div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Reset Password</h3>
+                <span class="modal-close" id="forgotModalClose">&times;</span>
+            </div>
+            <p class="modal-subtext">Enter your registered email and we'll send you a link to reset your password.</p>
+            <form id="forgotPasswordForm">
+                <label for="forgotEmail">Email</label>
+                <input type="email" id="forgotEmail" placeholder="Enter your email" required>
+                <button type="submit">Send Reset Link</button>
+            </form>
+            <div id="forgotMessage" class="error" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/login.js"></script>
+</body>
+</html>
+

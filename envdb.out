@@ -1,0 +1,6 @@
+DB_HOST = localhost
+DB_PORT = 3306
+DB_USER = root
+DB_NAME = eventsched
+SUPABASE_URL = https://rzkxcevovznzuwxqdqtl.supabase.co
+DB_PASSWORD_LEN=0

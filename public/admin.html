@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; color: #333; min-height: 100vh; }
+        .page-container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+        /* Sections */
+        .section { display: none; }
+        .section.active { display: block; }
+        .section-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 10px; margin-bottom: 25px; text-align: center; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); }
+        .section-header h1 { margin: 0; font-size: 1.8rem; }
+        .section-header p { margin-top: 8px; opacity: 0.9; }
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); }
+        .section-title { color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea; }
+
+        /* Message */
+        .message { padding: 12px 15px; border-radius: 5px; margin-bottom: 20px; font-weight: 500; }
+        .message.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .message.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        /* Buttons */
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); }
+        .btn-danger { background-color: #dc3545; color: white; }
+        .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4); }
+        .btn-secondary { background-color: #95a5a6; color: white; }
+
+        /* Tables */
+        .table { width: 100%; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); overflow-x: auto; }
+        .table table { width: 100%; min-width: 800px; border-collapse: collapse; }
+        .table th { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 14px 16px; text-align: left; font-weight: 500; }
+        .table td { padding: 12px 16px; border-bottom: 1px solid #eee; color: black; }
+        .table tr:hover { background: #f8f9fa; }
+        .table tr:last-child td { border-bottom: none; }
+
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; color: white; }
+        .status-admin { background-color: #28a745; }
+        .status-none { background-color: #6c757d; }
+        .status-personnel { background-color: #17a2b8; }
+
+        .status-approved { background-color: #28a745; }
+        .status-pending { background-color: #ffc107; color: #333; }
+        .status-rejected { background-color: #dc3545; }
+        .status-completed { background-color: #17a2b8; }
+        .status-cancelled { background-color: #6c757d; }
+
+        .action-btns { display: flex; gap: 8px; }
+
+        /* Search */
+        .search-input { padding: 10px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; width: 250px; transition: border-color 0.3s; }
+        .search-input:focus { outline: none; border-color: #667eea; }
+
+        .header-actions { display: flex; gap: 15px; align-items: center; margin-bottom: 20px; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); }
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        .modal-content { background-color: white; border-radius: 10px; padding: 25px; width: 90%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea; }
+        .modal-header h3 { margin: 0; color: #333; }
+        .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #999; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 5px; transition: all 0.3s; }
+        .modal-close:hover { background-color: #f0f0f0; color: #333; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #555; font-weight: 500; }
+        .form-group input, .form-group select { width: 100%; padding: 10px 15px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; transition: border-color 0.3s; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+        .btn-submit { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-size: 16px; width: 100%; transition: transform 0.3s, box-shadow 0.3s; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); }
+
+        .empty-state { text-align: center; padding: 40px; color: #999; }
+
+        /* Calendar + Form layout */
+        .event-content { display: flex; gap: 30px; flex-wrap: wrap; }
+        .event-form-section { flex: 0 0 350px; min-width: 350px; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); height: fit-content; }
+        .event-list-section { flex: 1; min-width: 700px; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); overflow-x: auto; }
+        .view-toggle { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .view-btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; transition: all 0.3s; }
+        .view-btn.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .view-btn:not(.active) { background: #e0e0e0; color: #333; }
+        .view-container { display: none; }
+        .view-container.active { display: block; }
+        .fc { font-size: 14px; }
+        .fc .fc-toolbar-title { font-size: 1.3em !important; }
+        .fc-event { cursor: pointer; padding: 2px 5px; }
+        .legend-item { display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+        #dateEditModal { z-index: 900; }
+        #editEventModal, #eventModal { z-index: 1100; }
+        .venue-checkbox { display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; user-select: none; cursor: pointer; text-align: left; }
+        .venue-checkbox input { width: 18px; height: 18px; margin: 0; }
+        .venue-checkbox span { text-align: left; }
+
+        /* Data management */
+        .dm-table-container { overflow-x: auto; margin: 20px 0; }
+        .dm-table { width: 100%; border-collapse: collapse; background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .dm-table th, .dm-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ddd; color: black; }
+        .dm-table th { background-color: #34495e; color: white; font-weight: bold; }
+        .dm-table tr:hover { background-color: #f5f5f5; }
+        .dm-action-btn { padding: 8px 15px; border: none; border-radius: 3px; cursor: pointer; margin-right: 5px; font-size: 14px; }
+        .dm-edit-btn { background-color: #3498db; color: white; }
+        .dm-delete-btn { background-color: #e74c3c; color: white; }
+        .dm-add-btn { background-color: #27ae60; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-bottom: 15px; }
+        .dm-add-btn:hover { background-color: #229954; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav-item"><a href="#" onclick="showSection('users')"><p>Users Control</p></a></div>
+        <div class="nav-item"><a href="#" onclick="showSection('events')"><p>Events</p></a></div>
+        <div class="nav-item"><a href="#" onclick="showSection('venues')"><p>Data Management</p></a></div>
+        <div class="nav-item"><a href="#" id="logoutLink"><p>Logout</p></a></div>
+    </header>
+
+    <div class="page-container">
+        <!-- ============ USER MANAGEMENT ============ -->
+        <div id="section-users" class="section active">
+            <div class="section-header">
+                <h1>User Management</h1>
+                <p>Manage system users</p>
+            </div>
+            <div class="card">
+                <div class="header-actions">
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search users...">
+                    <button class="btn btn-primary" onclick="openAddUserModal()">+ Add New User</button>
+                </div>
+                <div id="userMessage"></div>
+                <div class="table" id="usersTable"></div>
+            </div>
+        </div>
+
+        <!-- ============ EVENT MANAGEMENT ============ -->
+        <div id="section-events" class="section">
+            <div class="section-header">
+                <h1>Events Management</h1>
+                <p>View and manage all your scheduled events</p>
+            </div>
+            <div id="eventMessage"></div>
+            <div class="view-toggle">
+                <button class="view-btn active" onclick="showEventView('calendar')">Calendar View</button>
+                <button class="view-btn" onclick="showEventView('table')">List View</button>
+            </div>
+            <div class="event-content">
+                <div class="event-form-section">
+                    <h2 class="section-title">Add New Event</h2>
+                    <form id="addEventForm">
+                        <div class="form-group">
+                            <label for="addEventName">Event Name *</label>
+                            <input type="text" id="addEventName" name="event_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="addEventDate">Date *</label>
+                            <input type="date" id="addEventDate" name="event_date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="addEventStartTime">Start Time *</label>
+                            <input type="time" id="addEventStartTime" name="event_start_time" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="addEventEndTime">End Time *</label>
+                            <input type="time" id="addEventEndTime" name="event_end_time" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="addEventPrivacy">Privacy *</label>
+                            <select id="addEventPrivacy" name="event_privacy">
+                                <option value="public">Public</option>
+                                <option value="private">Private</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="addEventStatus">Status *</label>
+                            <select id="addEventStatus" name="event_status">
+                                <option value="pending">Pending</option>
+                                <option value="approved">Approved</option>
+                                <option value="rejected">Rejected</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Venue</label>
+                            <input type="hidden" id="addEventVenue" value="">
+                            <div id="addVenueChoices" style="display:flex; flex-direction:column; gap:10px;"></div>
+                        </div>
+                        <button type="submit" class="btn-submit">Add Event</button>
+                    </form>
+                </div>
+
+                <div class="event-list-section">
+                    <div id="event-calendar-view" class="view-container active">
+                        <h2 class="section-title">Calendar</h2>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:15px;">
+                            <span class="legend-item" style="background-color:#28a745;color:#fff;">Approved</span>
+                            <span class="legend-item" style="background-color:#ffc107;color:#333;">Pending</span>
+                            <span class="legend-item" style="background-color:#dc3545;color:#fff;">Cancelled</span>
+                            <span class="legend-item" style="background-color:#17a2b8;color:#fff;">Completed</span>
+                            <span class="legend-item" style="background-color:#e9e9e9;color:#999;border:1px solid #ddd;">Full Date</span>
+                        </div>
+                        <div id="adminCalendar"></div>
+                    </div>
+                    <div id="event-table-view" class="view-container">
+                        <h2 class="section-title">Events List</h2>
+                        <div class="table" id="eventsTable"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ DATA MANAGEMENT (VENUES) ============ -->
+        <div id="section-venues" class="section">
+            <div class="section-header">
+                <h1>Data Management</h1>
+                <p>Manage venues</p>
+            </div>
+            <div class="card">
+                <div id="venueMessage"></div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <button class="dm-add-btn" onclick="openAddVenueModal()">+ Add New Record</button>
+                    <input type="text" id="venueSearchInput" class="search-input" placeholder="Search venues...">
+                </div>
+                <div class="dm-table-container" id="venuesTable"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ MODALS ============ -->
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New User</h3>
+                <span class="modal-close" onclick="closeModal('addUserModal')">&times;</span>
+            </div>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label for="addUsername">Username</label>
+                    <input type="text" id="addUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="addEmail">Email</label>
+                    <input type="email" id="addEmail">
+                </div>
+                <div class="form-group">
+                    <label for="addPassword">Password</label>
+                    <input type="password" id="addPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="addPhoneNum">Phone Number</label>
+                    <input type="text" id="addPhoneNum">
+                </div>
+                <div class="form-group">
+                    <label for="addPosition">Position</label>
+                    <select id="addPosition">
+                        <option value="none">None</option>
+                        <option value="admin">Admin</option>
+                        <option value="personnel">Personnel</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-submit">Add User</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit User</h3>
+                <span class="modal-close" onclick="closeModal('editUserModal')">&times;</span>
+            </div>
+            <form id="editUserForm">
+                <input type="hidden" id="editUserId">
+                <div class="form-group">
+                    <label for="editUsername">Username</label>
+                    <input type="text" id="editUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="editEmail">Email</label>
+                    <input type="email" id="editEmail">
+                </div>
+                <div class="form-group">
+                    <label for="editPassword">New Password (leave blank to keep current)</label>
+                    <input type="password" id="editPassword">
+                </div>
+                <div class="form-group">
+                    <label for="editPhoneNum">Phone Number</label>
+                    <input type="text" id="editPhoneNum">
+                </div>
+                <div class="form-group">
+                    <label for="editPosition">Position</label>
+                    <select id="editPosition">
+                        <option value="none">None</option>
+                        <option value="admin">Admin</option>
+                        <option value="personnel">Personnel</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-submit">Update User</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Event Details Modal -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Event Details</h3>
+                <button class="modal-close" onclick="closeModal('eventModal')">&times;</button>
+            </div>
+            <div id="eventDetails"></div>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn btn-primary" onclick="editEvent()" style="flex:1;">Edit</button>
+                <button class="btn btn-danger" onclick="deleteEvent()" style="flex:1;">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Event Modal -->
+    <div id="editEventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Event</h3>
+                <button class="modal-close" onclick="closeModal('editEventModal')">&times;</button>
+            </div>
+            <form id="editEventForm">
+                <input type="hidden" id="editEventId">
+                <div class="form-group">
+                    <label for="editEventName">Event Name *</label>
+                    <input type="text" id="editEventName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editEventDate">Date *</label>
+                    <input type="date" id="editEventDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="editEventStartTime">Start Time *</label>
+                    <input type="time" id="editEventStartTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="editEventEndTime">End Time *</label>
+                    <input type="time" id="editEventEndTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="editEventStatus">Status *</label>
+                    <select id="editEventStatus">
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Edit Venue</label>
+                    <input type="hidden" id="editEventVenue" value="">
+                    <div id="editVenueChoices" style="display:flex; flex-direction:column; gap:10px;"></div>
+                </div>
+                <button type="submit" class="btn-submit">Update Event</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Date Availability Modal -->
+    <div id="dateEditModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Availability</h3>
+                <button class="modal-close" onclick="closeModal('dateEditModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="dateEditOriginalDate">Selected Date</label>
+                <input type="text" id="dateEditOriginalDate" disabled>
+            </div>
+            <div class="form-group">
+                <label for="dateAvailability">Availability</label>
+                <select id="dateAvailability">
+                    <option value="open">Open</option>
+                    <option value="full">Full</option>
+                </select>
+            </div>
+            <button class="btn btn-primary btn-submit" onclick="saveAvailability()">Update</button>
+        </div>
+    </div>
+
+    <!-- Add Venue Modal -->
+    <div id="addVenueModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Record</h3>
+                <span class="modal-close" onclick="closeModal('addVenueModal')">&times;</span>
+            </div>
+            <form id="addVenueForm">
+                <div class="form-group">
+                    <label for="addVenueLocation">Location:</label>
+                    <input type="text" id="addVenueLocation" required>
+                </div>
+                <button type="submit" class="btn-submit">Add</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Venue Modal -->
+    <div id="editVenueModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Record</h3>
+                <span class="modal-close" onclick="closeModal('editVenueModal')">&times;</span>
+            </div>
+            <form id="editVenueForm">
+                <input type="hidden" id="editVenueId">
+                <div class="form-group">
+                    <label for="editVenueLocation">Location:</label>
+                    <input type="text" id="editVenueLocation" required>
+                </div>
+                <button type="submit" class="btn-submit">Update</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+</html>
+

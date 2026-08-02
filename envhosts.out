@@ -1,0 +1,5 @@
+DB_HOST (non-URL, len=9)
+DB_NAME (non-URL, len=10)
+DB_PASSWORD (non-URL, len=0)
+DB_PORT (non-URL, len=4)
+DB_USER (non-URL, len=4)
